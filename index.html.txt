@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Калькулятор программ обучения</title>
+  <style>
+    :root{
+      --beige: #FDFBF7;
+      --gold: #D4AF37;
+      --gray: #4A4A4A;
+      --soft-gray: #7a7a7a;
+      --bg: #F6F0E6; /* лёгкий фон ближе к бежевому */
+    }
+
+    *{
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--beige);
+      color: var(--gray);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 40px;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.08);
+      padding: 28px;
+      border: 1px solid #eee;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 600;
+      margin: 6px 0 18px;
+      color: var(--gray);
+    }
+
+    .heading {
+      text-align: center;
+      font-size: 14px;
+      color: #8b8b8b;
+      margin-bottom: 14px;
+    }
+
+    .slider-wrap {
+      padding: 6px 8px 0;
+      display: grid;
+      justify-items: center;
+    }
+
+    /* Ползунок */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e1e1e1;
+      outline: none;
+      margin: 14px 0 8px;
+    }
+    /* Горизонтальная тонкая золотая линия */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid #b28a00;
+      box-shadow: 0 2px 6px rgba(0,0,0,.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid #b28a00;
+      box-shadow: 0 2px 6px rgba(0,0,0,.25);
+      cursor: pointer;
+    }
+    /* Прогресс для браузеров, поддерживающих track styling */
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--gold) 0%, var(--gold) 0%, #e3e3e3 0%);
+      /* Цвет заполняемой части будет задаваться через JavaScript */
+    }
+    /* Стандартные стили без прогресса в FF можно оставить так */
+
+    /* Статус-плашка */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #f6f6f6;
+      color: #555;
+      font-weight: 600;
+      min-width: 260px;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,.08);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .badge.gray { color: #6b6b6b; background: #f0f0f0; }
+    .badge.gray-soft { color: #7b7b7b; background: #f7f7f7; }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+      background: #bbb;
+    }
+
+    .hint {
+      margin-top: 12px;
+      text-align: center;
+      color: var(--soft-gray);
+      font-size: 13px;
+    }
+
+    /* Статусы по цвету текста и фону в зависимости от диапазонаHours */
+    .status-0 { background: #f0f0f0; color: #7a7a7a; }
+    .status-1 { background: #f0f0f0; color: #7a7a7a; }
+    .status-2 { background: #e9f5e9; color: #2f6f2f; }
+    .status-3 { background: #f6e9c2; color: #6b5200; }
+
+    /* Глобальные цвета под тему */
+    .beige-bg { background: var(--bg); }
+
+    @media (max-width: 520px){
+      .card { padding: 20px; }
+      .title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page beige-bg">
+    <section class="card" aria-label="Калькулятор программ обучения">
+      <div class="title">Объем программы</div>
+      <div class="heading">Установите количество часов</div>
+
+      <div class="slider-wrap">
+        <input id="hoursRange" type="range" min="0" max="300" value="0" step="1" aria-valuemin="0" aria-valuemax="300" />
+        <!-- под ползунком будет плашка -->
+        <div id="statusBadge" class="badge status-0" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          0 часов
+        </div>
+        <div class="hint" id="docHint">
+          Выдается: удостоверение или диплом
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Функция для обновления статуса по количеству часов
+    const badge = document.getElementById('statusBadge');
+    const hoursRange = document.getElementById('hoursRange');
+    const docHint = document.getElementById('docHint');
+
+    function updateStatus(value) {
+      const h = Number(value);
+
+      // Резервируем текст статуса и стиль
+      let text = '';
+      // Очередность условий важна
+      if (h === 0) {
+        text = 'Выберите часы';
+        badge.className = 'badge status-0';
+      } else if (h >= 1 && h <= 15) {
+        text = 'Микрокурс';
+        badge.className = 'badge status-1';
+      } else if (h >= 16 && h <= 249) {
+        text = 'Повышение квалификации';
+        badge.className = 'badge status-2';
+      } else { // h >= 250
+        text = 'Профессиональная переподготовка';
+        badge.className = 'badge status-3';
+      }
+
+      badge.innerHTML = '<span class="dot" aria-hidden="true"></span>' + text + ' <span style="margin-left:8px;font-weight:600;">' + h + ' ч</span>';
+      
+      // Подсказка по документу может быть облегчена
+      if (h === 0) {
+        docHint.textContent = 'Выберите часы, чтобы узнать, какой документ выдается.';
+      } else if (h >= 1 && h <= 15) {
+        docHint.textContent = 'Оформляется свидетельство о краткосрочном курсе (удостоверение).';
+      } else if (h >= 16 && h <= 249) {
+        docHint.textContent = 'Оформляется документ о повышении квалификации (удостоверение).';
+      } else {
+        docHint.textContent = 'Оформляется диплом о профессиональной переподготовке (диплом).';
+      }
+
+      // Прогресс-подсветка дорожки ползунка (для вебkit)
+      // обновить цвет заполненной части
+      const range = hoursRange;
+      const max = parseInt(range.max, 10);
+      const val = parseInt(range.value, 10);
+      const pct = (val / max) * 100;
+
+      // Динамическая заливка трека для WebKit
+      const track = range.style;
+      range.style.background = 'linear-gradient(to right, ' + getComputedStyle(document.documentElement).getPropertyValue('--gold') + ' ' + pct + '%, #e1e1e1 ' + pct + '%)';
+    }
+
+    // Инициализация
+    updateStatus(hoursRange.value);
+
+    hoursRange.addEventListener('input', (e) => {
+      updateStatus(e.target.value);
+    });
+  </script>
+</body>
+</html>
